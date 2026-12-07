@@ -1,0 +1,24 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aven
+      POSTGRES_PASSWORD: aven
+      POSTGRES_DB: aven_ops
+    volumes:
+      - aven_ops_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aven -d aven_ops"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  aven_ops_data:
